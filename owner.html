@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brew &amp;Owner Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="owner">
+
+  <!-- Top Bar -->
+  <nav class="role-switcher">
+    <div class="brand">☕ Brew &amp; Bite Owner Portal</div>
+    <div class="switch-buttons">
+      <a class="nav-link-btn secondary" href="index.html">Customer Menu</a>
+      <button type="button" id="btn-owner-logout" class="btn-logout hidden" onclick="logoutOwner()">Lock Owner</button>
+    </div>
+  </nav>
+
+  <!-- OWNER LOGIN SCREEN -->
+  <section id="owner-login-section" class="login-page-wrapper">
+    <div class="login-card">
+      <h3 align="center">Login</h3>
+      <form id="owner-login-form" class="login-form" onsubmit="handleOwnerLogin(event)">
+        <label for="owner-login-id">ID</label>
+        <input type="text" id="owner-login-id" placeholder="Enter Owner ID" required>
+
+        <label for="owner-login-pass">Password</label>
+        <input type="password" id="owner-login-pass" placeholder="Enter Password" required>
+
+        <p id="owner-login-error" class="login-error hidden">Invalid Owner ID or Password.</p>
+
+        <button type="submit" class="btn-primary">Login to Dashboard</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- OWNER DASHBOARD (SHOWN ONLY AFTER LOGIN) -->
+  <main id="owner-view" class="container hidden">
+    <header class="owner-header">
+      <div>
+        <h2>Owner Live Dashboard</h2>
+        <p class="subtitle">Manage menu items, tables, kitchen orders, permanent ledger &amp; top items</p>
+      </div>
+      <button type="button" class="btn-reset" onclick="resetSystem()">Reset Active Tables</button>
+    </header>
+
+    <!-- 0. Menu Management (Add New Menu Items with Photo in Rs.) -->
+    <section class="dashboard-section">
+      <div class="section-title">
+        <h3>Menu Management (Add New Item)</h3>
+      </div>
+
+      <form id="add-menu-form" class="menu-add-form" onsubmit="handleAddMenuItem(event)">
+        <input type="text" id="new-menu-name" placeholder="Item name (e.g., Chiya, Buff Momo)" required>
+        <input type="text" id="new-menu-desc" placeholder="Short description" required>
+        <input type="number" id="new-menu-price" step="1" min="1" placeholder="Price (Rs.)" required>
+        <input type="file" id="new-menu-photo-file" accept="image/*" title="Upload food photo">
+        <input type="url" id="new-menu-photo-url" placeholder="Or paste photo URL (optional)">
+        <button type="submit" class="btn-add">+ Add to Menu</button>
+      </form>
+
+      <div class="table-responsive">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Item Name</th>
+              <th>Description</th>
+              <th>Price</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="owner-menu-list-body">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 1. Table Occupancy Status -->
+    <section class="dashboard-section">
+      <div class="section-title">
+        <h3>1. Live Table Status (Packed vs. Empty)</h3>
+        <div class="legend">
+          <span class="dot empty"></span> Empty
+          <span class="dot packed"></span> Packed
+        </div>
+      </div>
+      <div id="tables-grid" class="tables-grid">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 2. Orders & Bill Status Tracking -->
+    <section class="dashboard-section">
+      <h3>2. Live Orders &amp; Bill Status</h3>
+      <div class="table-responsive">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Table #</th>
+              <th>Ordered Items</th>
+              <th>Total Bill</th>
+              <th>Order Status</th>
+              <th>Bill Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="owner-orders-body">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Permanent Income & Expenses Archive (Month & Year Filter) -->
+    <section class="dashboard-section">
+      <div class="section-title">
+        <h3>3. Permanent Income &amp; Expenses Ledger</h3>
+        <div class="ledger-filters">
+          <label for="ledger-month-select">Month:</label>
+          <select id="ledger-month-select" onchange="renderFinanceLedger()">
+            <option value="0">January</option>
+            <option value="1">February</option>
+            <option value="2">March</option>
+            <option value="3">April</option>
+            <option value="4">May</option>
+            <option value="5">June</option>
+            <option value="6">July</option>
+            <option value="7">August</option>
+            <option value="8">September</option>
+            <option value="9">October</option>
+            <option value="10">November</option>
+            <option value="11">December</option>
+          </select>
+
+          <label for="ledger-year-select">Year:</label>
+          <select id="ledger-year-select" onchange="renderFinanceLedger()"></select>
+        </div>
+      </div>
+
+      <div class="finance-summary-grid">
+        <div class="summary-card income-card">
+          <span>Month Income</span>
+          <strong id="month-income-total">Rs. 0.00</strong>
+        </div>
+        <div class="summary-card expense-card">
+          <span>Month Expenses</span>
+          <strong id="month-expense-total">Rs. 0.00</strong>
+        </div>
+        <div class="summary-card profit-card">
+          <span>Net Profit / Loss</span>
+          <strong id="month-net-total">Rs. 0.00</strong>
+        </div>
+      </div>
+
+      <form id="ledger-entry-form" class="ledger-form" onsubmit="handleLedgerSubmit(event)">
+        <select id="entry-type" required>
+          <option value="expense">Expense</option>
+          <option value="income">Manual Income</option>
+        </select>
+        <input type="date" id="entry-date" required>
+        <input type="text" id="entry-title" placeholder="Title (e.g., Milk, Gas, Rent)" required>
+        <input type="number" id="entry-amount" step="0.01" min="0.01" placeholder="Amount (Rs.)" required>
+        <button type="submit" class="btn-add">+ Save Record</button>
+      </form>
+
+      <div class="table-responsive">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Description</th>
+              <th>Amount</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-records-body">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Most-Ordered Items (Day, Week, Month) -->
+    <section class="dashboard-section">
+      <div class="section-title">
+        <h3>4. Most-Ordered Items</h3>
+        <div class="period-tabs">
+          <button type="button" id="tab-day" class="period-btn active" onclick="setTopItemsPeriod('day')">Day</button>
+          <button type="button" id="tab-week" class="period-btn" onclick="setTopItemsPeriod('week')">Week</button>
+          <button type="button" id="tab-month" class="period-btn" onclick="setTopItemsPeriod('month')">Month</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Item Name</th>
+              <th>Quantity Sold</th>
+              <th>Revenue Generated</th>
+            </tr>
+          </thead>
+          <tbody id="top-items-body">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

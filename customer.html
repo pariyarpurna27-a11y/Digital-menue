@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brew &amp; Bite — Customer QR Menu</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="customer">
+
+  <!-- Top Bar with Owner Dashboard Link on Right -->
+  <nav class="role-switcher">
+    <div class="brand">☕ Brew &amp; Bite QR Menu</div>
+    <div class="switch-buttons">
+      <a id="btn-owner-view" class="nav-link-btn" href="owner.html">🖥️ Owner Dashboard</a>
+    </div>
+  </nav>
+
+  <!-- CUSTOMER MENU VIEW -->
+  <main id="customer-view" class="container">
+    <header class="customer-header">
+      <div>
+        <h2>Digital Menu</h2>
+        <p class="subtitle">Scan, order &amp; view your live table bill</p>
+      </div>
+      <div class="table-selector">
+        <label for="table-select">Your Table:</label>
+        <select id="table-select" onchange="changeCustomerTable()">
+          <option value="1">Table 1</option>
+          <option value="2">Table 2</option>
+          <option value="3">Table 3</option>
+          <option value="4">Table 4</option>
+          <option value="5">Table 5</option>
+          <option value="6">Table 6</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="customer-layout">
+      <!-- Menu Items -->
+      <section class="menu-section">
+        <h3>Menu Items</h3>
+        <div id="menu-grid" class="menu-grid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Cart & Billing Section -->
+      <aside class="cart-section">
+        <h3>Your Order (Table <span id="display-table-num">1</span>)</h3>
+        <div id="cart-items" class="cart-items">
+          <p class="empty-msg">Your cart is empty.</p>
+        </div>
+
+        <div class="bill-summary">
+          <div class="bill-row">
+            <span>Subtotal:</span>
+            <span id="subtotal-price">Rs. 0.00</span>
+          </div>
+          <div class="bill-row">
+            <span>Tax (10%):</span>
+            <span id="tax-price">Rs. 0.00</span>
+          </div>
+          <div class="bill-row total">
+            <span>Total Bill:</span>
+            <span id="total-price">Rs. 0.00</span>
+          </div>
+        </div>
+
+        <button type="button" id="place-order-btn" class="btn-primary" onclick="placeOrder()" disabled>
+          Place Order
+        </button>
+
+        <!-- Active Table Bill Summary (No Payment Method) -->
+        <div id="active-bill-box" class="active-bill-box hidden">
+          <div class="bill-status-header">
+            <h4>Active Table Bill</h4>
+            <span id="customer-order-status" class="badge pending">Pending</span>
+          </div>
+          <p class="active-total">Total Bill: <strong id="active-due-amount">Rs. 0.00</strong></p>
+          <p id="payment-status-text" class="payment-unpaid">Bill Status: Unpaid</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
